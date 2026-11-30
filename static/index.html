@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restora — Book Hotel Rooms Directly with Transparent Rates</title>
+  <meta name="description" content="Book hotel rooms directly with Restora across Bengaluru, Mumbai, Goa, Jaipur, and New Delhi. Transparent pricing, live atomic room locking, multi-currency support, and instant GST invoices." />
+  <meta name="theme-color" content="#c43344" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23c43344'/%3E%3Cpath d='M6 22V12a8 8 0 0 1 16 0v10' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- Local Preloaded Hero WebP Image for Fast LCP (< 1.8s) -->
+  <link rel="preload" as="image" href="./hero-poster.webp" fetchpriority="high" />
+
+  <link rel="stylesheet" href="./tailwind.min.css?v=201" />
+  <link rel="stylesheet" href="./style.css?v=201" />
+
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+    media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" />
+  </noscript>
+</head>
+<body id="top" class="min-h-screen flex flex-col bg-[#faf8f5] text-[#181c22]">
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-[#181c22] text-white px-4 py-3 text-sm font-medium shadow-xl border border-white/10"></div>
+
+  <!-- Top Navigation -->
+  <header class="bg-white/95 backdrop-blur-xs border-b border-[#e7e2da] sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-[64px] flex items-center justify-between gap-2 py-2">
+      <a href="#home" id="brandHome" aria-label="Restora Home" class="flex items-center gap-2.5 text-[#181c22] no-underline group shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#c43344] to-[#9b2232] text-white grid place-items-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M5 23V12C5 7.02944 9.02944 3 14 3C18.9706 3 23 7.02944 23 12V23" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M10.5 23V11.5C10.5 9.84315 11.8431 8.5 13.5 8.5H15C16.933 8.5 18.5 10.067 18.5 12C18.5 13.7632 17.1965 15.2216 15.5 15.4653L18.5 22.5" stroke="#ffd6dc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="14" cy="5.8" r="1.2" fill="#ffd6dc"/>
+          </svg>
+        </span>
+        <div>
+          <span class="hero-serif font-bold text-xl tracking-tight block leading-none">restora</span>
+          <span data-i18n="brandTagline" class="text-[11px] text-[#57534e] font-medium tracking-wide">Direct Room Stays</span>
+        </div>
+      </a>
+
+      <!-- Language & Currency -->
+      <div id="headerControlsDrawer" class="hidden md:flex items-center gap-2">
+        <select id="languageSelector" aria-label="Select Interface Language"
+          class="bg-[#f3efe9] border border-[#e7e2da] rounded-full px-3 py-1.5 text-xs font-semibold text-[#181c22] cursor-pointer outline-none">
+          <option value="English">🌐 EN</option>
+          <option value="Hindi">🌐 हिन्दी</option>
+          <option value="Kannada">🌐 ಕನ್ನಡ</option>
+          <option value="Marathi">🌐 मराठी</option>
+          <option value="French">🌐 FR</option>
+        </select>
+
+        <select id="currencySelector" aria-label="Select Currency"
+          class="bg-[#f3efe9] border border-[#e7e2da] rounded-full px-3 py-1.5 text-xs font-semibold text-[#181c22] cursor-pointer outline-none">
+          <option value="INR">₹ INR</option>
+          <option value="USD">$ USD</option>
+          <option value="EUR">€ EUR</option>
+          <option value="GBP">£ GBP</option>
+        </select>
+
+        <button type="button" onclick="switchMode('guest')" data-i18n="navHome"
+          class="md:hidden px-3 py-1.5 rounded-full text-xs font-semibold text-[#181c22] bg-[#f3efe9]">Home</button>
+        <button type="button" onclick="switchMode('profile')" data-i18n="navMyBookings"
+          class="md:hidden px-3 py-1.5 rounded-full text-xs font-semibold text-[#181c22] bg-[#f3efe9]">My Bookings</button>
+      </div>
+
+      <!-- Right Navigation & Auth -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" id="btnHomeNav" onclick="switchMode('guest')" data-i18n="navHome"
+          class="hidden sm:inline-block px-3 py-1.5 rounded-full text-xs font-bold bg-[#181c22] text-white transition">
+          Home
+        </button>
+
+        <button type="button" id="btnMyBookingsNav" onclick="switchMode('profile')" data-i18n="navMyBookings"
+          class="hidden sm:inline-block px-3 py-1.5 rounded-full text-xs font-semibold text-[#57534e] hover:text-[#181c22] hover:bg-[#f3efe9] transition">
+          My Bookings
+        </button>
+
+        <button type="button" id="btnHeaderAuth" data-i18n="loginBtn"
+          class="px-3.5 py-1.5 rounded-full border border-[#181c22] text-[#181c22] hover:bg-[#181c22] hover:text-white text-xs font-bold transition">
+          Log In / Sign Up
+        </button>
+
+        <button type="button" id="btnUserProfileNav" onclick="switchMode('profile')"
+          class="hidden items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-[#e7e2da] bg-[#faf8f5] hover:border-[#181c22] text-xs font-bold text-[#181c22] transition">
+          <span id="navUserAvatar" class="w-7 h-7 rounded-full bg-[#c43344] text-white grid place-items-center text-xs font-extrabold">U</span>
+          <span id="navUserName">Profile</span>
+        </button>
+
+        <button type="button" id="btnMobileMenu" aria-label="Toggle Menu" aria-expanded="false"
+          class="md:hidden w-9 h-9 rounded-full bg-[#f3efe9] border border-[#e7e2da] grid place-items-center text-sm font-bold text-[#181c22]">
+          ☰
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="appMain" class="flex-1">
+
+    <!-- ==================== 1. GUEST HOME VIEW ==================== -->
+    <div id="guestView">
+      <!-- Luxury Hero Banner (Uses local ./hero-poster.webp for instant LCP) -->
+      <section class="hero-banner">
+        <img
+          id="heroPosterImg"
+          src="./hero-poster.webp"
+          onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&fm=webp&q=70';"
+          alt="Luxury hotel suite interior at Restora"
+          width="800"
+          height="410"
+          fetchpriority="high"
+          decoding="async"
+          class="absolute inset-0 w-full h-full object-cover object-center opacity-90"
+        />
+
+        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent pointer-events-none"></div>
+
+        <div class="absolute inset-0 max-w-6xl mx-auto px-5 sm:px-8 flex flex-col justify-center pb-8">
+          <span data-i18n="eyebrow" class="inline-block w-fit text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-white bg-black/50 backdrop-blur-xs px-3 py-1 rounded-full mb-3">
+            Direct Stays · Transparent Rates
+          </span>
+          <h1 id="heroTitle" class="hero-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight max-w-xl drop-shadow-sm">
+            Welcome to<br /><span class="italic font-semibold text-[#ffd6dc]">Restora</span>
+          </h1>
+          <p data-i18n="heroSubtitle" class="text-xs sm:text-sm text-white/85 max-w-md mt-3 leading-relaxed">
+            Boutique stays across India with live atomic room locking, instant GST receipts, and zero hidden checkout fees.
+          </p>
+        </div>
+      </section>
+
+      <!-- Overlapping Glassmorphic Search Bar -->
+      <section class="relative z-20 -mt-10 sm:-mt-12 px-4 sm:px-6" aria-label="Search hotel rooms">
+        <div class="max-w-5xl mx-auto">
+          <form id="searchForm" class="glass-search-bar border border-[#e7e2da] rounded-3xl md:rounded-full p-2.5 md:pl-6 flex flex-col md:flex-row items-stretch md:items-center gap-2">
+            <div class="flex-1 px-2 py-1">
+              <label data-i18n="where" for="searchCity" class="block text-[11px] font-bold uppercase tracking-wider text-[#181c22]">Where</label>
+              <input type="text" id="searchCity" list="cityOptions" data-i18n-placeholder="wherePlaceholder" placeholder="City, area, or hotel..."
+                class="w-full bg-transparent text-sm text-[#181c22] placeholder-[#57534e] focus:outline-none py-0.5" />
+              <datalist id="cityOptions">
+                <option value="Bengaluru"></option>
+                <option value="Mumbai"></option>
+                <option value="Goa"></option>
+                <option value="Jaipur"></option>
+                <option value="New Delhi"></option>
+              </datalist>
+            </div>
+
+            <div class="hidden md:block w-px h-8 bg-[#e7e2da]"></div>
+
+            <div class="flex-1 px-2 py-1 border-t md:border-t-0 border-[#e7e2da]">
+              <label data-i18n="checkIn" for="searchCheckIn" class="block text-[11px] font-bold uppercase tracking-wider text-[#181c22]">Check-in</label>
+              <input type="date" id="searchCheckIn" required
+                class="w-full bg-transparent text-sm text-[#181c22] focus:outline-none py-0.5" />
+            </div>
+
+            <div class="hidden md:block w-px h-8 bg-[#e7e2da]"></div>
+
+            <div class="flex-1 px-2 py-1 border-t md:border-t-0 border-[#e7e2da]">
+              <label data-i18n="checkOut" for="searchCheckOut" class="block text-[11px] font-bold uppercase tracking-wider text-[#181c22]">Check-out</label>
+              <input type="date" id="searchCheckOut" required
+                class="w-full bg-transparent text-sm text-[#181c22] focus:outline-none py-0.5" />
+            </div>
+
+            <div class="hidden md:block w-px h-8 bg-[#e7e2da]"></div>
+
+            <!-- Adults & Children Picker -->
+            <div class="relative flex-1 px-2 py-1 border-t md:border-t-0 border-[#e7e2da]" id="guestsPickerWrap">
+              <label data-i18n="who" for="guestsTriggerBtn" class="block text-[11px] font-bold uppercase tracking-wider text-[#181c22]">Who</label>
+              <button type="button" id="guestsTriggerBtn" aria-expanded="false"
+                class="w-full text-left bg-transparent text-sm text-[#181c22] focus:outline-none py-0.5 flex items-center justify-between gap-2">
+                <span id="guestsSummaryText" class="truncate font-medium">2 Adults, 0 Children</span>
+                <span class="text-[10px] text-[#57534e]" aria-hidden="true">▼</span>
+              </button>
+
+              <div id="guestsPopover" class="hidden absolute left-0 md:right-0 md:left-auto top-full mt-3 w-72 bg-white border border-[#e7e2da] rounded-2xl p-4 shadow-xl z-30 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div data-i18n="adultsLabel" class="text-sm font-bold text-[#181c22]">Adults</div>
+                    <div data-i18n="adultsSub" class="text-xs text-[#57534e]">Ages 13 or above</div>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="adjustGuestCategory('adults', -1)" aria-label="Decrease adults"
+                      class="w-8 h-8 rounded-full border border-[#e7e2da] hover:border-[#181c22] font-bold text-sm grid place-items-center">−</button>
+                    <span id="adultsCountVal" class="w-4 text-center text-sm font-extrabold">2</span>
+                    <button type="button" onclick="adjustGuestCategory('adults', 1)" aria-label="Increase adults"
+                      class="w-8 h-8 rounded-full border border-[#e7e2da] hover:border-[#181c22] font-bold text-sm grid place-items-center">+</button>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-3 border-t border-[#e7e2da]">
+                  <div>
+                    <div data-i18n="childrenLabel" class="text-sm font-bold text-[#181c22]">Children</div>
+                    <div data-i18n="childrenSub" class="text-xs text-[#57534e]">Ages 0 – 12</div>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="adjustGuestCategory('children', -1)" aria-label="Decrease children"
+                      class="w-8 h-8 rounded-full border border-[#e7e2da] hover:border-[#181c22] font-bold text-sm grid place-items-center">−</button>
+                    <span id="childrenCountVal" class="w-4 text-center text-sm font-extrabold">0</span>
+                    <button type="button" onclick="adjustGuestCategory('children', 1)" aria-label="Increase children"
+                      class="w-8 h-8 rounded-full border border-[#e7e2da] hover:border-[#181c22] font-bold text-sm grid place-items-center">+</button>
+                  </div>
+                </div>
+
+                <div class="pt-2 border-t border-[#e7e2da] flex items-center justify-between">
+                  <span class="text-[11px] text-[#57534e]"><span data-i18n="totalCapacityLabel">Total capacity</span>: <strong id="totalGuestsBadge">2 guests</strong></span>
+                  <button type="button" id="closeGuestsPopoverBtn" data-i18n="doneBtn" class="text-xs font-bold text-[#c43344] hover:underline">Done</button>
+                </div>
+              </div>
+            </div>
+
+            <button id="btnSearchRooms" type="submit" data-i18n="searchBtn"
+              class="bg-[#c43344] hover:bg-[#a82837] text-white font-semibold text-sm px-6 py-3.5 rounded-2xl md:rounded-full transition cursor-pointer shrink-0">
+              Search Rooms
+            </button>
+          </form>
+
+          <!-- Quick City Pills -->
+          <div class="compact-city-pills flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <span data-i18n="exploreLabel" class="text-xs font-semibold text-[#57534e] shrink-0">Explore:</span>
+            <button type="button" data-quick-city="" data-i18n="allCities" class="quick-city-btn px-3.5 py-1.5 rounded-full bg-[#181c22] text-white text-xs font-semibold transition shadow-xs">All Cities</button>
+            <button type="button" data-quick-city="Bengaluru" data-i18n="cityBengaluru" class="quick-city-btn px-3.5 py-1.5 rounded-full bg-white border border-[#e7e2da] text-[#181c22] hover:border-[#181c22] text-xs font-medium transition">Bengaluru</button>
+            <button type="button" data-quick-city="Mumbai" data-i18n="cityMumbai" class="quick-city-btn px-3.5 py-1.5 rounded-full bg-white border border-[#e7e2da] text-[#181c22] hover:border-[#181c22] text-xs font-medium transition">Mumbai</button>
+            <button type="button" data-quick-city="Goa" data-i18n="cityGoa" class="quick-city-btn px-3.5 py-1.5 rounded-full bg-white border border-[#e7e2da] text-[#181c22] hover:border-[#181c22] text-xs font-medium transition">Goa</button>
+            <button type="button" data-quick-city="Jaipur" data-i18n="cityJaipur" class="quick-city-btn px-3.5 py-1.5 rounded-full bg-white border border-[#e7e2da] text-[#181c22] hover:border-[#181c22] text-xs font-medium transition">Jaipur</button>
+            <button type="button" data-quick-city="New Delhi" data-i18n="cityNewDelhi" class="quick-city-btn px-3.5 py-1.5 rounded-full bg-white border border-[#e7e2da] text-[#181c22] hover:border-[#181c22] text-xs font-medium transition">New Delhi</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Saved/Filter Controls & Room Cards -->
+      <section class="compact-results-section max-w-6xl mx-auto px-4 sm:px-6" aria-labelledby="resultsHeading">
+        <h2 id="resultsHeading" data-i18n="availableRoomsHeading" class="visually-hidden">Available Hotel Rooms</h2>
+
+        <div class="compact-results-toolbar flex flex-wrap items-center justify-end gap-2">
+          <div id="compareBar" class="hidden items-center gap-2 bg-[#181c22] text-white px-3.5 py-2 rounded-xl text-xs">
+            <span id="compareCountText">0 selected</span>
+            <button type="button" onclick="openCompareModal()" data-i18n="compareRoomsBtn" class="bg-[#c43344] hover:bg-[#a82837] px-2.5 py-1 rounded-lg font-bold">Compare Rooms</button>
+            <button type="button" onclick="clearCompare()" data-i18n="clearWord" class="text-white/80 hover:text-white ml-1">Clear</button>
+          </div>
+
+          <button type="button" id="btnSavedFilter" aria-pressed="false"
+            class="bg-white border border-[#e7e2da] hover:border-[#181c22] rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#181c22] flex items-center gap-1.5 shadow-xs transition">
+            <span id="savedFilterIcon" aria-hidden="true">♡</span>
+            <span data-i18n="savedBtn">Saved</span>
+            <span id="savedCountBadge" class="hidden bg-[#c43344] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+
+          <button type="button" id="btnToggleFilters" aria-expanded="false"
+            class="bg-white border border-[#e7e2da] hover:border-[#181c22] rounded-xl px-4 py-2.5 text-xs font-bold text-[#181c22] flex items-center gap-2 shadow-xs transition">
+            <span aria-hidden="true">☰</span>
+            <span data-i18n="filtersSortBtn">Filters & Sort</span>
+            <span id="activeFiltersBadge" class="hidden bg-[#c43344] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+        </div>
+
+        <!-- Active Filter Chips -->
+        <div id="activeFilterChips" class="hidden flex-wrap items-center gap-2 mb-5"></div>
+
+        <!-- Empty/Error Status -->
+        <div id="searchStatus" class="hidden bg-white border border-dashed border-[#e7e2da] rounded-2xl p-8 text-center text-sm text-[#57534e]"></div>
+
+        <!-- Room Cards Grid -->
+        <div id="roomsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+    </div>
+
+    <!-- ==================== 2. MEMBER PROFILE & MY BOOKINGS ==================== -->
+    <div id="profileView" class="hidden max-w-3xl w-full mx-auto px-4 py-8 space-y-6">
+      <div>
+        <button type="button" onclick="switchMode('guest')" data-i18n="backToHome"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#e7e2da] hover:border-[#181c22] text-xs font-bold text-[#181c22] shadow-xs transition">
+          ← Back to Home & Rooms
+        </button>
+      </div>
+
+      <div id="userProfileDetailsCard" class="hidden bg-white border border-[#e7e2da] rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div id="profileBigAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#c43344] to-[#9b2232] text-white grid place-items-center text-xl font-extrabold shadow-sm">U</div>
+            <div>
+              <span data-i18n="memberProfileTag" class="text-[11px] font-bold uppercase tracking-wider text-[#c43344]">Restora Member Profile</span>
+              <h2 id="profileFullName" class="text-xl font-extrabold text-[#181c22]">Member Name</h2>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#57534e] mt-1">
+                <span id="profileEmailText">✉️ email@example.com</span>
+                <span id="profilePhoneText">📞 +91 00000 00000</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="btnProfileLogout" data-i18n="logoutBtn"
+            class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">
+            Log Out
+          </button>
+        </div>
+      </div>
+
+      <div id="guestSignInPromptCard" class="bg-white border border-[#e7e2da] rounded-2xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="signInProfileTitle" class="text-sm font-extrabold text-[#181c22]">Sign In to View Your Profile</h2>
+          <p data-i18n="signInProfileSub" class="text-xs text-[#57534e] mt-0.5">Log in or create an account to view your profile details and reservation history.</p>
+        </div>
+        <button type="button" onclick="openAuthModal('login')" data-i18n="loginBtn" class="px-4 py-2 rounded-xl bg-[#181c22] hover:bg-black text-white text-xs font-bold transition">
+          Log In / Sign Up
+        </button>
+      </div>
+
+      <div id="userAccountBookingsCard" class="hidden bg-white border border-[#e7e2da] rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#e7e2da]">
+          <div>
+            <span data-i18n="resHistoryTag" class="text-[11px] font-bold uppercase tracking-wider text-[#c43344]">Reservation History</span>
+            <h2 id="userBookingsHeading" class="text-lg font-extrabold text-[#181c22]">Your Bookings</h2>
+          </div>
+          <span id="userBookingsCountBadge" class="px-3 py-1 rounded-full bg-[#f3efe9] text-xs font-bold text-[#181c22]">0 Bookings</span>
+        </div>
+        <div id="userBookingsList" class="mt-4 space-y-3"></div>
+      </div>
+
+      <div class="bg-white border border-[#e7e2da] rounded-2xl p-6 sm:p-8 shadow-sm">
+        <h2 data-i18n="findBookingTitle" class="text-lg font-extrabold text-[#181c22]">Find Any Booking by Reference</h2>
+        <p data-i18n="findBookingSub" class="text-xs text-[#57534e] mt-1">
+          Booked without signing in? Enter your booking reference and email below.
+        </p>
+
+        <form id="lookupForm" class="mt-4 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label data-i18n="bookingRefLabel" for="lookupRef" class="block text-xs font-bold uppercase text-[#181c22] mb-1">Booking Reference</label>
+              <input type="text" id="lookupRef" placeholder="e.g., RST-1042" required
+                class="w-full px-3.5 py-2.5 border border-[#e7e2da] rounded-xl text-sm focus:outline-none focus:border-[#181c22]" />
+            </div>
+            <div>
+              <label data-i18n="guestEmailLabel" for="lookupEmail" class="block text-xs font-bold uppercase text-[#181c22] mb-1">Guest Email</label>
+              <input type="email" id="lookupEmail" placeholder="you@example.com" required
+                class="w-full px-3.5 py-2.5 border border-[#e7e2da] rounded-xl text-sm focus:outline-none focus:border-[#181c22]" />
+            </div>
+          </div>
+          <button type="submit" data-i18n="findBookingBtn" class="w-full bg-[#c43344] hover:bg-[#a82837] text-white font-semibold text-sm py-3 rounded-xl transition">
+            Find Booking
+          </button>
+        </form>
+
+        <div id="lookupError" class="hidden mt-4 p-3.5 rounded-xl bg-red-50 text-red-700 text-sm font-medium"></div>
+        <div id="lookupResult" class="hidden mt-5"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== SLIDE-OVER FILTER DRAWER ==================== -->
+  <div id="filtersDrawerBackdrop" class="hidden fixed inset-0 bg-black/45 z-40"></div>
+  <aside id="advancedFiltersPanel" aria-label="Sort and filter rooms"
+    class="hidden filter-drawer-panel fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl border-l border-[#e7e2da] flex flex-col">
+    <div class="p-5 border-b border-[#e7e2da] flex items-center justify-between">
+      <div>
+        <span data-i18n="refineStayTag" class="text-[10px] font-extrabold uppercase tracking-wider text-[#c43344]">Refine Your Stay</span>
+        <h2 data-i18n="sortFilterHeading" class="text-base font-extrabold text-[#181c22]">Sort & Filter Rooms</h2>
+      </div>
+      <button type="button" id="btnCloseFiltersPanel" class="w-9 h-9 rounded-full hover:bg-[#f3efe9] text-xl leading-none text-[#57534e] hover:text-[#181c22]" aria-label="Close filters">&times;</button>
+    </div>
+
+    <div class="p-5 flex-1 overflow-y-auto space-y-5">
+      <div>
+        <label data-i18n="sortByLabel" for="sortByFilter" class="block text-[11px] font-bold uppercase text-[#57534e] mb-1.5">Sort By</label>
+        <select id="sortByFilter" class="w-full bg-[#faf8f5] border border-[#e7e2da] rounded-xl px-3 py-2.5 text-xs font-semibold text-[#181c22]">
+          <option value="recommended" data-i18n="sortRecommended">Recommended</option>
+          <option value="price_asc" data-i18n="sortPriceAsc">Price: Low to High</option>
+          <option value="price_desc" data-i18n="sortPriceDesc">Price: High to Low</option>
+          <option value="rating_desc" data-i18n="sortRatingDesc">Guest Rating: Highest First</option>
+          <option value="avail_desc" data-i18n="sortAvailDesc">Availability: Most Rooms Left</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label data-i18n="placeAreaLabel" for="placeFilter" class="block text-[11px] font-bold uppercase text-[#57534e] mb-1">Place / Area</label>
+          <select id="placeFilter" class="w-full bg-[#faf8f5] border border-[#e7e2da] rounded-xl px-3 py-2 text-xs font-medium text-[#181c22]">
+            <option value="" data-i18n="allPlaces">All Places</option>
+            <option value="MG Road">Bengaluru · MG Road</option>
+            <option value="Devanahalli">Bengaluru · Airport</option>
+            <option value="Churchgate">Mumbai · Marine Drive</option>
+            <option value="Calangute">Goa · Calangute Beach</option>
+            <option value="MI Road">Jaipur · MI Road</option>
+            <option value="Connaught Place">New Delhi · CP</option>
+          </select>
+        </div>
+
+        <div>
+          <label data-i18n="bedTypeLabel" for="bedFilter" class="block text-[11px] font-bold uppercase text-[#57534e] mb-1">Bed Type</label>
+          <select id="bedFilter" class="w-full bg-[#faf8f5] border border-[#e7e2da] rounded-xl px-3 py-2 text-xs font-medium text-[#181c22]">
+            <option value="" data-i18n="anyBed">Any Bed Type</option>
+            <option value="King" data-i18n="kingBed">King Bed</option>
+            <option value="Queen" data-i18n="queenBed">Queen Bed</option>
+            <option value="Twin" data-i18n="twinBed">Twin Beds</option>
+          </select>
+        </div>
+
+        <div>
+          <label data-i18n="hostLangLabel" for="staffLanguageFilter" class="block text-[11px] font-bold uppercase text-[#57534e] mb-1">Host Language</label>
+          <select id="staffLanguageFilter" class="w-full bg-[#faf8f5] border border-[#e7e2da] rounded-xl px-3 py-2 text-xs font-medium text-[#181c22]">
+            <option value="all" data-i18n="anyLanguage">Any Language</option>
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Kannada">Kannada</option>
+            <option value="Marathi">Marathi</option>
+            <option value="French">French</option>
+          </select>
+        </div>
+
+        <div>
+          <label data-i18n="occasionLabel" for="occasionFilter" class="block text-[11px] font-bold uppercase text-[#57534e] mb-1">Occasion Offer</label>
+          <select id="occasionFilter" class="w-full bg-[#faf8f5] border border-[#e7e2da] rounded-xl px-3 py-2 text-xs font-medium text-[#181c22]">
+            <option value="auto" data-i18n="occAuto">Auto Occasion Deal</option>
+            <option value="FESTIVE15" data-i18n="occFestive">Festive Season (15% Off)</option>
+            <option value="ROMANCE12" data-i18n="occRomance">Anniversary / Honeymoon (12% Off)</option>
+            <option value="WORK10" data-i18n="occWork">Business / Workcation (10% Off)</option>
+            <option value="none" data-i18n="occStandard">Standard Rate</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label data-i18n="maxNightlyRate" for="priceRangeSlider" class="text-[11px] font-bold uppercase text-[#57534e]">Max Nightly Rate</label>
+          <span id="priceRangeLabel" class="text-xs font-extrabold text-[#c43344]">Any</span>
+        </div>
+        <input type="range" id="priceRangeSlider" min="2500" max="8000" step="500" value="8000"
+          class="w-full accent-[#c43344] cursor-pointer" />
+        <div class="flex justify-between text-[10px] text-[#57534e]">
+          <span id="sliderMinLabel">₹2,500</span>
+          <span id="sliderMaxLabel">₹8,000+</span>
+        </div>
+      </div>
+
+      <div>
+        <span data-i18n="amenitiesLabel" class="block text-[11px] font-bold uppercase text-[#57534e] mb-2">Amenities</span>
+        <div class="flex flex-wrap gap-2">
+          <label class="cursor-pointer">
+            <input type="checkbox" value="Free Wi-Fi" class="amenity-filter-cb peer hidden" />
+            <span data-i18n="amWifi" class="inline-block px-3 py-1.5 rounded-full border border-[#e7e2da] text-xs font-medium text-[#181c22] peer-checked:bg-[#181c22] peer-checked:text-white peer-checked:border-[#181c22] transition">Free Wi-Fi</span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="checkbox" value="Breakfast" class="amenity-filter-cb peer hidden" />
+            <span data-i18n="amBreakfast" class="inline-block px-3 py-1.5 rounded-full border border-[#e7e2da] text-xs font-medium text-[#181c22] peer-checked:bg-[#181c22] peer-checked:text-white peer-checked:border-[#181c22] transition">Breakfast</span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="checkbox" value="Air Conditioning" class="amenity-filter-cb peer hidden" />
+            <span data-i18n="amAc" class="inline-block px-3 py-1.5 rounded-full border border-[#e7e2da] text-xs font-medium text-[#181c22] peer-checked:bg-[#181c22] peer-checked:text-white peer-checked:border-[#181c22] transition">Air Conditioning</span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="checkbox" value="Work Desk" class="amenity-filter-cb peer hidden" />
+            <span data-i18n="amDesk" class="inline-block px-3 py-1.5 rounded-full border border-[#e7e2da] text-xs font-medium text-[#181c22] peer-checked:bg-[#181c22] peer-checked:text-white peer-checked:border-[#181c22] transition">Work Desk</span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="checkbox" value="Pool" class="amenity-filter-cb peer hidden" />
+            <span data-i18n="amPool" class="inline-block px-3 py-1.5 rounded-full border border-[#e7e2da] text-xs font-medium text-[#181c22] peer-checked:bg-[#181c22] peer-checked:text-white peer-checked:border-[#181c22] transition">Pool Access</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-[#e7e2da] bg-[#faf8f5] flex items-center justify-between gap-3">
+      <button type="button" id="btnResetAllFilters" data-i18n="clearAllFilters" class="text-xs font-semibold text-[#57534e] hover:text-[#181c22] underline">
+        Clear All Filters
+      </button>
+      <button type="button" id="btnApplyFiltersDone" data-i18n="showMatchingRooms" class="bg-[#181c22] hover:bg-black text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">
+        Show Matching Rooms
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MODAL ==================== -->
+  <div id="bookingModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#e7e2da] pb-3 mb-4">
+        <h2 id="modalTitle" class="font-extrabold text-lg text-[#181c22]">Room Details</h2>
+        <button type="button" id="closeModalBtn" class="text-2xl leading-none text-[#57534e] hover:text-[#181c22]" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-[#181c22] text-white/85 mt-14 border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs">
+      <div class="space-y-2.5">
+        <div class="flex items-center gap-2 text-white">
+          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#c43344] to-[#9b2232] grid place-items-center">
+            <svg width="18" height="18" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <path d="M5 23V12C5 7.02944 9.02944 3 14 3C18.9706 3 23 7.02944 23 12V23" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M10.5 23V11.5C10.5 9.84315 11.8431 8.5 13.5 8.5H15C16.933 8.5 18.5 10.067 18.5 12C18.5 13.7632 17.1965 15.2216 15.5 15.4653L18.5 22.5" stroke="#ffd6dc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="hero-serif font-bold text-lg tracking-tight">restora</span>
+        </div>
+        <p data-i18n="footerAbout" class="text-white/75 leading-relaxed">
+          Direct hotel room booking platform with persistent member accounts, atomic inventory locking, and transparent pricing.
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <h2 data-i18n="footerGuestServices" class="text-white font-bold uppercase tracking-wider text-[11px]">Guest Services</h2>
+        <ul class="space-y-1.5 text-white/80">
+          <li><button type="button" onclick="switchMode('guest')" data-i18n="footerSearchCompare" class="hover:text-white">Search & Compare Rooms</button></li>
+          <li><button type="button" onclick="switchMode('profile')" data-i18n="footerMyRes" class="hover:text-white">My Reservations & Invoices</button></li>
+        </ul>
+      </div>
+
+      <div class="space-y-2">
+        <h2 data-i18n="footerMemberAcc" class="text-white font-bold uppercase tracking-wider text-[11px]">Member Account</h2>
+        <p data-i18n="footerMemberDesc" class="text-white/80 leading-relaxed">
+          Register your personal account to save stays, download GST invoices, and manage reservations seamlessly.
+        </p>
+        <button type="button" onclick="openAuthModal('signup')" data-i18n="footerCreateAcc" class="mt-1 inline-block px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold">
+          Create Free Account
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <h2 data-i18n="footerStaffSys" class="text-white font-bold uppercase tracking-wider text-[11px]">Hotel Staff & System</h2>
+        <ul class="space-y-1.5 text-white/80">
+          <li><a href="/staff" data-i18n="footerStaffPortal" class="hover:text-white underline">Receptionist Staff Portal →</a></li>
+          <li><button type="button" onclick="openArchitectureModal()" data-i18n="footerDataModel" class="hover:text-white underline">Data Model & Booking Rules</button></li>
+          <li><button type="button" onclick="openQaRunnerModal()" data-i18n="footerQaTests" class="hover:text-white underline">Run Edge-Case QA Tests</button></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./script.js?v=201" defer></script>
+</body>
+</html>
