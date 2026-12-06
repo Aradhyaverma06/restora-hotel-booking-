@@ -1950,3 +1950,19 @@
 
   boot();
 })();
+
+function toggleDarkMode() {
+  const isDark = document.body.classList.toggle("dark-mode");
+  localStorage.setItem("restora_theme", isDark ? "dark" : "light");
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+}
+
+// Apply saved theme on page load
+document.addEventListener("DOMContentLoaded", () => {
+  if (localStorage.getItem("restora_theme") === "dark") {
+    document.body.classList.add("dark-mode");
+    const btn = document.getElementById("themeToggleBtn");
+    if (btn) btn.textContent = "☀️ Light";
+  }
+});

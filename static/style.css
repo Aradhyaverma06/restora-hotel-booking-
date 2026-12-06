@@ -209,3 +209,38 @@ outline-offset: 1px;
 #roomsGrid {
   gap: 1.55rem !important;
 }
+/* Dark Mode Overrides */
+body.dark-mode {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark-mode header,
+body.dark-mode nav {
+  background-color: rgba(15, 23, 42, 0.95) !important;
+  border-color: #334155 !important;
+}
+
+body.dark-mode .bg-white {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+body.dark-mode .text-\[\#181c22\],
+body.dark-mode .text-gray-900,
+body.dark-mode .text-gray-800 {
+  color: #f8fafc !important;
+}
+
+body.dark-mode .text-gray-600,
+body.dark-mode .text-gray-500 {
+  color: #cbd5e1 !important;
+}
+
+body.dark-mode input,
+body.dark-mode select {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
