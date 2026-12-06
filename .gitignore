@@ -5,3 +5,7 @@ node_modules/
 restora.db
 .DS_Store
 .env
+
+typelytics/
+typing-speed-ui/
+*.pptx
