@@ -213,6 +213,7 @@ outline-offset: 1px;
 body.dark-mode {
   background-color: #0f172a !important;
   color: #f1f5f9 !important;
+  color-scheme: dark; /* Makes date-picker calendar icons white */
 }
 
 body.dark-mode header,
@@ -221,26 +222,53 @@ body.dark-mode nav {
   border-color: #334155 !important;
 }
 
-body.dark-mode .bg-white {
+/* Make white cards, search bar pill, modals, and profile pill dark */
+body.dark-mode .bg-white,
+body.dark-mode .bg-white\/95,
+body.dark-mode .bg-white\/90,
+body.dark-mode .bg-\[\#faf8f5\],
+body.dark-mode .bg-\[\#f4f6f9\],
+body.dark-mode form,
+body.dark-mode #btnHeaderAuth {
   background-color: #1e293b !important;
-  color: #f1f5f9 !important;
+  color: #f8fafc !important;
   border-color: #334155 !important;
 }
 
+/* Fix navbar links (My Bookings, Home, Direct Room Stays) */
+body.dark-mode header button,
+body.dark-mode header a,
+body.dark-mode header span,
+body.dark-mode label {
+  color: #f1f5f9 !important;
+}
+
+/* Make all dark text classes bright and readable */
 body.dark-mode .text-\[\#181c22\],
 body.dark-mode .text-gray-900,
-body.dark-mode .text-gray-800 {
+body.dark-mode .text-gray-800,
+body.dark-mode .text-gray-700,
+body.dark-mode .text-slate-900,
+body.dark-mode .text-slate-800 {
   color: #f8fafc !important;
 }
 
 body.dark-mode .text-gray-600,
-body.dark-mode .text-gray-500 {
+body.dark-mode .text-gray-500,
+body.dark-mode .text-slate-600,
+body.dark-mode .text-slate-500 {
   color: #cbd5e1 !important;
 }
 
+/* Search inputs & dropdowns */
 body.dark-mode input,
-body.dark-mode select {
+body.dark-mode select,
+body.dark-mode textarea {
   background-color: #0f172a !important;
   color: #f8fafc !important;
   border-color: #475569 !important;
+}
+
+body.dark-mode input::placeholder {
+  color: #94a3b8 !important;
 }
