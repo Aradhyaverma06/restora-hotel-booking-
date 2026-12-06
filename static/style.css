@@ -272,3 +272,19 @@ body.dark-mode textarea {
 body.dark-mode input::placeholder {
   color: #94a3b8 !important;
 }
+
+/* Brighten room card descriptions, specs, and GST subtext in Dark Mode */
+body.dark-mode .bg-white p,
+body.dark-mode .bg-white span,
+body.dark-mode .bg-white li {
+  color: #cbd5e1 !important;
+}
+
+/* Keep room titles, prices, and buttons crisp white */
+body.dark-mode .bg-white h2,
+body.dark-mode .bg-white h3,
+body.dark-mode .bg-white h4,
+body.dark-mode .bg-white strong,
+body.dark-mode .bg-white button {
+  color: #ffffff !important;
+}
